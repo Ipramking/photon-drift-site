@@ -1,0 +1,5 @@
+.env*
+SPEC.md
+README.md
+.gdignore
+.gitignore
