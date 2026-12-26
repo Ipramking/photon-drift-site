@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photon Drift: the last light still moving</title>
+<meta name="description" content="A neon runner at 500 km/h where crashing isn't the end. Break, and you wake up in Hell and fight your way back to the road. Free for Android.">
+<meta name="theme-color" content="#05030d">
+<meta property="og:title" content="Photon Drift">
+<meta property="og:description" content="A neon runner at 500 km/h. Break, and you wake up in Hell.">
+<meta property="og:image" content="media/og.jpg">
+<link rel="icon" href="media/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+<style>
+html,body{background:#05030d;margin:0}
+:root{
+  --heat:0;
+  --bg:color-mix(in oklab,#05030d calc((1 - var(--heat)) * 100%),#100302);
+  --fg:#f3f7ff;
+  --fg72:rgba(243,247,255,.72);--fg55:rgba(243,247,255,.55);--fg38:rgba(243,247,255,.38);--fg12:rgba(243,247,255,.12);
+  --cyan:#00f5ff;--ember:#ff5a1f;
+  --accent:color-mix(in oklab,var(--cyan) calc((1 - var(--heat)) * 100%),var(--ember));
+  --ease:cubic-bezier(.16,1,.3,1);
+  --gut:clamp(20px,4.2vw,64px);
+  --cond:"Barlow Condensed",system-ui,sans-serif;
+  --body:"Barlow",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+::selection{background:var(--accent);color:#05030d}
+a{color:inherit}
+img,video,canvas{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* labels and type */
+.label{font:600 12px/1.2 var(--cond);letter-spacing:.24em;text-transform:uppercase;color:var(--fg55);display:flex;align-items:center;gap:12px}
+.label b{color:var(--accent);font-weight:600}
+.label::before{content:"";width:28px;height:1px;background:var(--fg38)}
+.h2{font:700 clamp(44px,7.4vw,124px)/.86 var(--cond);letter-spacing:-.015em;text-transform:uppercase;margin:18px 0 0}
+.h2 .mute{color:var(--fg38)}
+.lede{color:var(--fg72);max-width:36rem;font-size:clamp(16px,1.25vw,18.5px);margin:22px 0 0}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px var(--gut);transition:background .3s,backdrop-filter .3s,box-shadow .3s}
+.nav.glass{background:rgba(5,3,13,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--fg12)}
+.mark{font:800 14px/1 "Orbitron",sans-serif;letter-spacing:.2em;text-decoration:none;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.mark i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0}
+.nav ul a{font:600 13px/1 var(--cond);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--fg72);transition:color .2s}
+.nav ul a:hover{color:var(--fg)}
+.pill{display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;text-decoration:none;cursor:pointer;font:700 15px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;transition:transform .2s var(--ease),box-shadow .3s}
+.pill:active{transform:scale(.97)}
+.pill--cta{background:var(--accent);color:#03141a;padding:15px 18px 15px 24px;box-shadow:0 0 0 0 rgba(0,245,255,0)}
+.pill--cta:hover{box-shadow:0 0 34px -6px var(--accent)}
+.pill--sm{padding:11px 16px 11px 18px;font-size:13px;min-height:44px}
+.chev{display:inline-flex;gap:0}
+.chev svg{width:9px;height:14px;transition:transform .35s var(--ease)}
+.pill:hover .chev svg:nth-child(1){transform:translateX(3px)}
+.pill:hover .chev svg:nth-child(2){transform:translateX(6px)}
+.pill:hover .chev svg:nth-child(3){transform:translateX(9px)}
+.ghost{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--fg)}
+.ghost span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--fg38);transition:box-shadow .2s,background .2s}
+.ghost:hover span{background:rgba(243,247,255,.08);box-shadow:inset 0 0 0 1px var(--fg)}
+@media (max-width:860px){.nav ul{display:none}}
+
+/* hero */
+.hero{position:relative;height:100vh;height:100dvh;min-height:620px;overflow:hidden}
+.hero__media{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.hero__media.on{opacity:1}
+.hero__media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.8s var(--ease)}
+.hero__media.on video{transform:scale(1)}
+.hero::before,.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+.hero::before{background:linear-gradient(0deg,#05030d 0%,rgba(5,3,13,.82) 20%,rgba(5,3,13,0) 58%)}
+.hero::after{background:linear-gradient(90deg,rgba(5,3,13,.62) 0%,rgba(5,3,13,0) 58%)}
+.hero__in{position:absolute;z-index:2;left:var(--gut);right:var(--gut);bottom:clamp(28px,7vh,76px);display:grid;grid-template-columns:1fr auto;align-items:end;gap:40px}
+.hero .label{color:var(--fg72);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.hero h1{font:700 clamp(56px,10.4vw,176px)/.84 var(--cond);letter-spacing:-.02em;text-transform:uppercase;margin:20px 0 0}
+.ln{display:block;overflow:hidden;padding-bottom:.035em}
+.ln>span{display:block}
+.hero h1 .ln:nth-child(2){color:var(--fg55)}
+.hero .lede{max-width:34rem}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:26px;margin-top:30px}
+.stats{display:grid;gap:22px;justify-items:end;text-align:right}
+.stat b{display:block;font:600 clamp(36px,4vw,56px)/.9 var(--cond);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat b small{font-size:.42em;letter-spacing:.06em;margin-left:4px;color:var(--fg72)}
+.stat>span{font:600 11.5px/1.3 var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--fg55)}
+@media (max-width:860px){
+  .hero__in{grid-template-columns:1fr;gap:26px}
+  .stats{grid-template-columns:repeat(3,1fr);justify-items:start;text-align:left;gap:12px}
+  .stat b{font-size:30px}
+  .hero::after{background:none}
+}
+/* entrance choreography (only when JS runs; the rest state is visible without it) */
+.js .rise{opacity:0;transform:translateY(24px)}
+.js .ln>span{transform:translateY(110%)}
+.loaded .rise{opacity:1;transform:none;transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s)}
+.loaded .ln>span{transform:none;transition:transform 1s var(--ease) var(--d,0s)}
+
+/* sections */
+section{position:relative}
+.wrap{padding:0 var(--gut)}
+.block{padding:clamp(96px,14vw,200px) var(--gut)}
+.js .rv{opacity:0;transform:translateY(28px)}
+.rv.in{opacity:1;transform:none;transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s)}
+
+/* speed */
+.speed{height:280vh}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;min-height:600px;overflow:hidden}
+.stage>video,.stage>img,.stage>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.speed .stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,3,13,.92) 0%,rgba(5,3,13,.55) 46%,rgba(5,3,13,.2) 100%),linear-gradient(0deg,#05030d 0%,rgba(5,3,13,0) 30%)}
+.speed__in{position:absolute;z-index:2;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:40px;padding:0 var(--gut)}
+.kmh{text-align:right}
+.kmh b{display:block;font:600 clamp(120px,23vw,380px)/.8 var(--cond);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.kmh span{font:700 clamp(18px,2vw,28px)/1 var(--cond);letter-spacing:.3em;color:var(--accent)}
+.rail{display:flex;gap:0;margin-top:44px;max-width:34rem;position:relative}
+.rail::before{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:var(--fg12)}
+.rail i{position:absolute;left:0;top:5px;height:1px;background:var(--accent);width:calc(var(--sp,0) * 100%)}
+.rail div{flex:1;position:relative;padding-top:24px}
+.rail div::before{content:"";position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;background:#05030d;box-shadow:inset 0 0 0 1px var(--fg38);transition:background .3s,box-shadow .3s}
+.rail div.on::before{background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.rail b{display:block;font:600 22px/1 var(--cond)}
+.rail span{font:600 11px/1.3 var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--fg55)}
+@media (max-width:860px){
+  .speed__in{grid-template-columns:1fr;align-content:center;gap:10px}
+  .kmh{text-align:left;order:-1}
+  .speed .stage::after{background:linear-gradient(0deg,rgba(5,3,13,.95) 0%,rgba(5,3,13,.6) 60%,rgba(5,3,13,.3) 100%)}
+}
+
+/* different */
+.diff{display:grid;margin-top:clamp(48px,6vw,88px);border-top:1px solid var(--fg12)}
+.diff__row{display:grid;grid-template-columns:72px 1fr 1fr;gap:28px;padding:26px 0;border-bottom:1px solid var(--fg12);align-items:baseline}
+.diff__row p{margin:0}
+.diff__row em{font:600 13px/1 var(--cond);letter-spacing:.2em;color:var(--accent);font-style:normal}
+.diff__old{color:var(--fg38);font-size:clamp(17px,1.5vw,22px);line-height:1.35}
+.diff__new{font:600 clamp(22px,2.3vw,34px)/1.12 var(--cond);letter-spacing:.005em}
+.diff__head{display:grid;grid-template-columns:72px 1fr 1fr;gap:28px;padding:0 0 16px}
+.diff__head span{font:600 12px/1 var(--cond);letter-spacing:.24em;text-transform:uppercase;color:var(--fg55)}
+@media (max-width:860px){.diff__row{grid-template-columns:44px 1fr;gap:6px 14px}.diff__new{grid-column:2}.diff__head{display:none}
+  .diff__old::before,.diff__new::before{display:block;font:600 10.5px/1 var(--cond);letter-spacing:.22em;text-transform:uppercase;margin-bottom:7px}
+  .diff__old::before{content:"Most runners";color:var(--fg38)}.diff__new::before{content:"Photon Drift";color:var(--accent);margin-top:12px}}
+
+/* the fall */
+.fall{height:340vh}
+.fall .stage{background:#05030d}
+.fall .stage>*{transition:opacity .5s ease}
+.fall canvas,.fall video{opacity:0}
+.fall .has-video video{opacity:1}
+.fall .has-frames canvas{opacity:1}
+.fall .has-frames video{opacity:0}
+.fall .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 50%,rgba(0,0,0,0) 40%,rgba(5,3,13,.7) 100%)}
+.fall__t{position:absolute;z-index:3;left:50%;top:50%;width:min(92vw,1400px);margin:0;text-align:center;transform:translate(-50%,calc(-50% + var(--y,0px)));opacity:var(--o,0);
+  font:700 clamp(54px,11vw,196px)/.84 var(--cond);letter-spacing:-.02em;text-transform:uppercase;text-shadow:0 10px 60px rgba(0,0,0,.6);pointer-events:none}
+.fall__t small{display:block;font:600 clamp(12px,1vw,14px)/1.4 var(--cond);letter-spacing:.3em;color:var(--fg72);margin-top:22px;text-shadow:none}
+.fall__t--hell{color:#fff4ec;text-shadow:0 0 42px rgba(255,90,31,.75),0 8px 50px rgba(0,0,0,.7)}
+.fall__dim{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(90% 70% at 50% 50%,rgba(16,3,2,.72) 0%,rgba(16,3,2,.35) 100%);opacity:var(--dim,0)}
+.depth{position:absolute;z-index:4;right:var(--gut);top:50%;transform:translateY(-50%);height:42vh;width:1px;background:var(--fg12)}
+.depth i{position:absolute;left:0;top:0;width:1px;height:calc(var(--fp,0) * 100%);background:var(--ember);box-shadow:0 0 12px var(--ember)}
+.depth span{position:absolute;right:14px;text-align:right;font:600 11px/1 var(--cond);letter-spacing:.24em;color:var(--fg55);white-space:nowrap}
+.depth span:first-of-type{top:-4px}.depth span:last-of-type{bottom:-4px}
+
+/* hell */
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,88px);align-items:center}
+.split--flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.split--flip .card{order:-1}
+.card{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#160403;box-shadow:0 0 0 1px var(--fg12)}
+.card video{width:100%;height:100%;object-fit:cover}
+.card figcaption{position:absolute;left:18px;bottom:16px;font:600 11.5px/1 var(--cond);letter-spacing:.22em;text-transform:uppercase;color:var(--fg);background:rgba(16,3,2,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:9px 12px;border-radius:999px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:38px;max-width:34rem}
+.nums b{display:block;font:600 clamp(40px,4vw,58px)/.9 var(--cond);color:var(--accent)}
+.nums span{font:600 11.5px/1.3 var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--fg55)}
+.bosses{margin-top:30px;display:flex;flex-wrap:wrap;gap:8px 10px}
+.bosses span{font:600 12.5px/1 var(--cond);letter-spacing:.16em;text-transform:uppercase;padding:10px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--fg12);color:var(--fg72)}
+@media (max-width:960px){.split,.split--flip{grid-template-columns:1fr}.split--flip .card{order:0}}
+
+/* tower meter */
+.meter{display:grid;gap:9px}
+.tier{display:grid;grid-template-columns:96px 1fr 44px;gap:16px;align-items:center}
+.tier span{font:600 12px/1 var(--cond);letter-spacing:.18em;color:var(--fg55);text-transform:uppercase;white-space:nowrap}
+.tier em{font:700 15px/1 var(--cond);font-style:normal;color:var(--fg72);text-align:right}
+.tier div{height:12px;border-radius:999px;background:var(--fg12);overflow:hidden}
+.tier div i{display:block;height:100%;width:calc(var(--w) * var(--tp,0));border-radius:999px;background:linear-gradient(90deg,#ff8a3d,var(--ember));box-shadow:0 0 18px rgba(255,90,31,.5)}
+
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:clamp(48px,6vw,80px)}
+.mode{border-radius:22px;padding:26px 24px 24px;background:rgba(243,247,255,.025);box-shadow:inset 0 0 0 1px var(--fg12);display:flex;flex-direction:column;min-height:236px;transition:background .3s,box-shadow .3s}
+.mode:hover{background:rgba(243,247,255,.05);box-shadow:inset 0 0 0 1px var(--fg38)}
+.mode h3{font:700 30px/.95 var(--cond);letter-spacing:.01em;text-transform:uppercase;margin:0}
+.mode .tag{font:600 11.5px/1 var(--cond);letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-top:12px}
+.mode p{color:var(--fg72);font-size:15.5px;line-height:1.5;margin:14px 0 0;flex:1}
+.mode p.tag{flex:none;margin-top:12px;color:var(--accent);font-size:11.5px;line-height:1}
+.pips{display:flex;gap:5px;margin-top:20px;align-items:center}
+.pips i{width:18px;height:5px;border-radius:3px;background:var(--fg12)}
+.pips i.on{background:var(--accent)}
+.pips span{font:600 10.5px/1 var(--cond);letter-spacing:.2em;color:var(--fg38);margin-left:8px;text-transform:uppercase}
+@media (max-width:1100px){.modes{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.modes{grid-template-columns:1fr}.mode{min-height:0}}
+
+/* story */
+.band{position:relative;min-height:88vh;display:flex;align-items:flex-end;overflow:hidden}
+.band video,.band img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.band::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,var(--bg) 0%,rgba(5,3,13,.5) 38%,rgba(5,3,13,.05) 72%,var(--bg) 100%),linear-gradient(90deg,rgba(5,3,13,.82) 0%,rgba(5,3,13,.45) 42%,rgba(5,3,13,0) 70%)}
+.band video{object-position:62% 30%}
+.band__in{position:relative;z-index:2;padding:0 var(--gut) clamp(48px,8vw,110px);max-width:980px}
+@media (max-width:760px){.band{min-height:0;display:block}.band video,.band img.poster{position:relative;height:auto;aspect-ratio:4/3;object-position:58% 40%}
+  .band::before{background:linear-gradient(0deg,var(--bg) 0%,rgba(5,3,13,0) 40%)}.band__in{margin-top:-56px}}
+.quote{font:500 clamp(22px,2.4vw,34px)/1.3 var(--body);margin:26px 0 0;color:var(--fg);max-width:40rem}
+.quote cite{display:block;font:600 12px/1 var(--cond);letter-spacing:.24em;text-transform:uppercase;font-style:normal;color:var(--fg55);margin-top:18px}
+.runners{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--fg12)}
+.runner{padding:26px 20px 30px 0;border-right:1px solid var(--fg12)}
+.runner:last-child{border-right:0}
+.runner b{display:block;font:700 clamp(22px,2vw,30px)/1 var(--cond);text-transform:uppercase}
+.runner span{display:block;color:var(--fg55);font-size:14.5px;line-height:1.4;margin-top:8px;padding-right:12px}
+@media (max-width:860px){.runners{grid-template-columns:1fr 1fr}.runner{border-right:0;border-bottom:1px solid var(--fg12);padding-right:12px}}
+
+/* worlds */
+.rows{overflow:hidden;display:grid;gap:6px;padding:clamp(80px,10vw,140px) 0 0}
+.row{display:flex;gap:44px;width:max-content;will-change:transform;transform:translate3d(-33.333%,0,0)}
+.row span{font:700 clamp(54px,8.4vw,140px)/1 var(--cond);text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px var(--fg38)}
+.row span:nth-child(3n+1){color:var(--fg);-webkit-text-stroke:0}
+.row--b span:nth-child(3n+1){color:var(--accent)}
+
+/* download */
+.dl{text-align:center;padding:clamp(110px,15vw,220px) var(--gut) clamp(80px,10vw,140px)}
+.dl .label{justify-content:center}
+.dl .label::before{display:none}
+.dl .h2{font-size:clamp(56px,10vw,168px)}
+.facts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:34px 0 38px}
+.facts span{font:600 12.5px/1 var(--cond);letter-spacing:.16em;text-transform:uppercase;padding:11px 15px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--fg12);color:var(--fg72)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1040px;margin:70px auto 0;text-align:left}
+.step{border-radius:22px;padding:26px;box-shadow:inset 0 0 0 1px var(--fg12)}
+.step em{font:700 13px/1 var(--cond);letter-spacing:.2em;color:var(--accent);font-style:normal}
+.step b{display:block;font:700 24px/1.05 var(--cond);text-transform:uppercase;margin-top:14px}
+.step p{color:var(--fg72);font-size:15.5px;margin:10px 0 0}
+.note{color:var(--fg55);font-size:14.5px;max-width:40rem;margin:28px auto 0}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+
+footer{padding:56px var(--gut) 48px;border-top:1px solid var(--fg12);display:grid;grid-template-columns:auto 1fr;gap:40px 64px}
+.credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px 32px}
+.credits div span{display:block;font:600 11px/1 var(--cond);letter-spacing:.22em;text-transform:uppercase;color:var(--fg38);margin-bottom:8px}
+.credits div p{margin:0;color:var(--fg72);font-size:14.5px;line-height:1.5;white-space:pre-line}
+.small{color:var(--fg38);font-size:13px;margin-top:18px}
+@media (max-width:760px){footer{grid-template-columns:1fr}}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rise,.js .rv,.js .ln>span{opacity:1;transform:none}
+  .hero__media video{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="mark" href="#top" aria-label="Photon Drift, back to the top"><i></i>PHOTON DRIFT</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#speed">The run</a></li>
+      <li><a href="#hell">Hell</a></li>
+      <li><a href="#modes">Modes</a></li>
+      <li><a href="#story">Story</a></li>
+    </ul>
+  </nav>
+  <a class="pill pill--cta pill--sm" href="#download">Download<span class="chev" aria-hidden="true"><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></span></a>
+</header>
+
+<main id="top">
+  <!-- 1. hero -->
+  <section class="hero" aria-label="Photon Drift">
+    <div class="hero__media" id="heroMedia">
+      <video id="heroV" muted loop playsinline preload="auto" poster="media/hero-land.jpg" data-land="media/hero-land.mp4" data-phone="media/hero-phone.mp4" data-pland="media/hero-land.jpg" data-pphone="media/hero-phone.jpg"></video>
+    </div>
+    <div class="hero__in">
+      <div>
+        <p class="label rise" style="--d:.15s">Free on Android <b>·</b> Out now</p>
+        <h1><span class="ln"><span style="--d:.25s">The last light</span></span><span class="ln"><span style="--d:.37s">still moving.</span></span></h1>
+        <p class="lede rise" style="--d:.55s">Run a neon city at 500 km/h while a god called the Architect folds the road in front of you. Break, and you don't restart: you wake up in Hell and fight your way back.</p>
+        <div class="ctas rise" style="--d:.7s">
+          <a class="pill pill--cta" href="#download">Download for Android<span class="chev" aria-hidden="true"><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></span></a>
+          <a class="ghost" href="#speed"><span><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg></span>Watch it run</a>
+        </div>
+      </div>
+      <div class="stats rise" style="--d:.85s">
+        <div class="stat"><b><span data-count="500">500</span><small>KM/H</small></b><span>Top speed</span></div>
+        <div class="stat"><b data-count="23">23</b><span>Worlds</span></div>
+        <div class="stat"><b data-count="100">100</b><span>Floors of Hell</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. speed -->
+  <section class="speed" id="speed" aria-label="Speed">
+    <div class="stage">
+      <video class="lazyv" id="speedV" muted loop playsinline preload="none" poster="media/speed.jpg" data-src="media/speed.mp4"></video>
+      <div class="speed__in">
+        <div>
+          <p class="label"><b>01</b> Speed</p>
+          <h2 class="h2">Fast from<br>the first <span class="mute">second.</span></h2>
+          <p class="lede">Most runners ease you in. Photon Drift starts at 150 km/h and doubles it inside 45 seconds. Lanes snap, jumps carry, and the road keeps finding more speed the longer you live.</p>
+          <div class="rail" id="rail" aria-hidden="true">
+            <i></i>
+            <div data-at="0"><b>150</b><span>At the start</span></div>
+            <div data-at=".4"><b>300</b><span>45 seconds in</span></div>
+            <div data-at=".95"><b>500</b><span>35 minutes in</span></div>
+          </div>
+        </div>
+        <div class="kmh" aria-label="Top speed 500 kilometres an hour"><b id="kmh">150</b><span>KM/H</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. different -->
+  <section class="block" id="different" aria-label="Not another endless runner">
+    <p class="label rv"><b>02</b> Not another endless runner</p>
+    <h2 class="h2 rv" style="--d:.08s">Other runners end<br>when you crash. <span class="mute">This one<br>goes down.</span></h2>
+    <div class="diff">
+      <div class="diff__head rv"><span></span><span>Most endless runners</span><span>Photon Drift</span></div>
+      <div class="diff__row rv"><em>01</em><p class="diff__old">One hit and you start over.</p><p class="diff__new">Break, and you fall into Hell. Fight your way out and the run goes on.</p></div>
+      <div class="diff__row rv"><em>02</em><p class="diff__old">One road, forever.</p><p class="diff__new">16 sectors and 7 real worlds (snow, volcano, ocean, the moon) that tear open mid-run.</p></div>
+      <div class="diff__row rv"><em>03</em><p class="diff__old">Swipe left, swipe right.</p><p class="diff__new">Shift colour to pass the phase gates, flip gravity, slam, slide and ride boards.</p></div>
+      <div class="diff__row rv"><em>04</em><p class="diff__old">Obstacles land where they land.</p><p class="diff__new">The Architect's giant hands rearrange the road in front of you.</p></div>
+      <div class="diff__row rv"><em>05</em><p class="diff__old">No reason to keep running.</p><p class="diff__new">13 story chapters, narrated, about the last light still moving.</p></div>
+      <div class="diff__row rv"><em>06</em><p class="diff__old">The same difficulty all day.</p><p class="diff__new">Speed climbs to 500 km/h, Hardcore gives you one hit, and Hell's tower doubles every ten floors.</p></div>
+    </div>
+  </section>
+
+  <!-- 4. the fall (signature) -->
+  <section class="fall" id="fall" aria-label="The fall into Hell">
+    <div class="stage" id="fallStage">
+      <img id="fallP" src="media/fall.jpg" data-phone="media/fall-phone.jpg" alt="">
+      <video id="fallV" muted playsinline preload="none" data-src="media/fall.mp4" data-phone="media/fall-phone.mp4"></video>
+      <canvas id="fallC" aria-hidden="true"></canvas>
+      <div class="fall__dim" aria-hidden="true"></div>
+      <p class="fall__t" data-win="0,.04,.2,.3">One wrong step.<small>Scroll to fall</small></p>
+      <p class="fall__t" data-win=".3,.36,.5,.58">The road opens.</p>
+      <p class="fall__t fall__t--hell" data-win=".68,.76,1.1,1.2">Welcome to<br>the Underdrift.</p>
+      <div class="depth" aria-hidden="true"><i></i><span>THE ROAD</span><span>HELL</span></div>
+    </div>
+  </section>
+
+  <!-- 5. hell -->
+  <section class="block" id="hell" aria-label="Hell">
+    <div class="split">
+      <div>
+        <p class="label rv"><b>03</b> The Underdrift</p>
+        <h2 class="h2 rv" style="--d:.08s">Fight your<br>way back <span class="mute">up.</span></h2>
+        <p class="lede rv" style="--d:.16s">Fists, a neon bat, a katana, a pistol, a photon cannon. Nine kinds of demon, three bosses, and powers that freeze time or send you into a rage. Stand still too long and Hell itself starts burning the floor under you.</p>
+        <div class="nums rv" style="--d:.24s">
+          <div><b>8</b><span>Weapons</span></div>
+          <div><b>9</b><span>Kinds of demon</span></div>
+          <div><b>6</b><span>Powers</span></div>
+        </div>
+        <div class="bosses rv" style="--d:.3s" aria-label="Bosses"><span>Ember Drake</span><span>The Burning Wyrm</span><span>The Architect's Maw</span></div>
+      </div>
+      <figure class="card rv" style="--d:.1s;margin:0"><video class="lazyv" muted loop playsinline preload="none" poster="media/hell.jpg" data-src="media/hell.mp4"></video><figcaption>Hell Ground, floor 13: a horde</figcaption></figure>
+    </div>
+    <div class="split split--flip" style="margin-top:clamp(80px,10vw,150px)">
+      <div>
+        <p class="label rv">First or third person</p>
+        <h2 class="h2 rv" style="--d:.08s;font-size:clamp(40px,5.6vw,92px)">Through<br>Kai's <span class="mute">eyes.</span></h2>
+        <p class="lede rv" style="--d:.16s">Switch the fight to first person and the camera moves into Kai's head. Same fight, no distance: the demons come right up to your face.</p>
+      </div>
+      <figure class="card rv" style="--d:.1s;margin:0"><video class="lazyv" muted loop playsinline preload="none" poster="media/fpv.jpg" data-src="media/fpv.mp4"></video><figcaption>First person, floor 13</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 6. hell ground -->
+  <section class="block" id="tower" aria-label="Hell Ground" style="padding-top:0">
+    <div class="split">
+      <div>
+        <p class="label rv"><b>04</b> Hell Ground</p>
+        <h2 class="h2 rv" style="--d:.08s">100 floors.<br><span class="mute">Every ten,<br>twice as hard.</span></h2>
+        <p class="lede rv" style="--d:.16s">Some floors throw a horde of up to 24 demons at you. Some send two gold champions who sidestep your swing and hit back twice as hard. A boss waits on every tenth floor. How high can you get?</p>
+      </div>
+      <div class="meter rv" id="meter" style="--d:.1s" aria-label="Difficulty by floor: each block of ten floors is one step harder than the last">
+        <div class="tier" style="--w:10%"><span>Floors 1–10</span><div><i></i></div><em>×1</em></div>
+        <div class="tier" style="--w:20%"><span>11–20</span><div><i></i></div><em>×2</em></div>
+        <div class="tier" style="--w:30%"><span>21–30</span><div><i></i></div><em>×3</em></div>
+        <div class="tier" style="--w:40%"><span>31–40</span><div><i></i></div><em>×4</em></div>
+        <div class="tier" style="--w:50%"><span>41–50</span><div><i></i></div><em>×5</em></div>
+        <div class="tier" style="--w:60%"><span>51–60</span><div><i></i></div><em>×6</em></div>
+        <div class="tier" style="--w:70%"><span>61–70</span><div><i></i></div><em>×7</em></div>
+        <div class="tier" style="--w:80%"><span>71–80</span><div><i></i></div><em>×8</em></div>
+        <div class="tier" style="--w:90%"><span>81–90</span><div><i></i></div><em>×9</em></div>
+        <div class="tier" style="--w:100%"><span>91–100</span><div><i></i></div><em>×10</em></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. modes -->
+  <section class="block" id="modes" aria-label="Modes" style="padding-top:0">
+    <p class="label rv"><b>05</b> Difficulty</p>
+    <h2 class="h2 rv" style="--d:.08s">Pick how much<br><span class="mute">it hurts.</span></h2>
+    <div class="modes">
+      <article class="mode rv"><h3>Endless</h3><p class="tag">3 hits</p><p>Every hit costs one. A fall drops you into the Underdrift.</p><div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></article>
+      <article class="mode rv" style="--d:.05s"><h3>Turbo</h3><p class="tag">+45 km/h</p><p>Faster from the start, two hits, and half as much again in loot.</p><div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></article>
+      <article class="mode rv" style="--d:.1s"><h3>Hardcore</h3><p class="tag">1 hit</p><p>One hit ends it. No repairs. Double Lumens for the nerve.</p><div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></article>
+      <article class="mode rv" style="--d:.15s"><h3>Hell Ground</h3><p class="tag">100 floors</p><p>Climb the tower floor by floor. Three hits a floor.</p><div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></article>
+      <article class="mode rv"><h3>Overdrive</h3><p class="tag">Endgame</p><p>Starts deep in the loop, harder, colours shifted. Unlocked by Last Light.</p><div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></article>
+      <article class="mode rv" style="--d:.05s"><h3>Daily</h3><p class="tag">Seeded</p><p>The same track for everyone today. Three hits.</p><div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></article>
+      <article class="mode rv" style="--d:.1s"><h3>Memory Run</h3><p class="tag">Courses</p><p>Short handcrafted courses with three stars to earn.</p><div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></article>
+      <article class="mode rv" style="--d:.15s"><h3>Zen Drift</h3><p class="tag">No damage</p><p>No damage, no game over. Explore and read the story.</p><div class="pips"><i></i><i></i><i></i><i></i><i></i><span>Calm</span></div></article>
+    </div>
+  </section>
+
+  <!-- 8. story -->
+  <section id="story" aria-label="Story">
+    <div class="band">
+      <video class="lazyv" muted loop playsinline preload="none" poster="media/story.jpg" data-src="media/story.mp4"></video>
+      <div class="band__in">
+        <p class="label rv"><b>06</b> The story</p>
+        <h2 class="h2 rv" style="--d:.08s">Something is<br><span class="mute">behind you.</span></h2>
+        <blockquote class="quote rv" style="--d:.16s">“A night courier who was mid-delivery when the Architect folded the roads. Kai never stopped running, so Kai never faded.”<cite>Kai Vega, 13 chapters, narrated</cite></blockquote>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="runners">
+        <div class="runner rv"><b>Kai Vega</b><span>Courier, the hero</span></div>
+        <div class="runner rv" style="--d:.05s"><b>Dez Okafor</b><span>Street racer and mechanic from the south docks</span></div>
+        <div class="runner rv" style="--d:.1s"><b>Rio Tanaka</b><span>Parkour artist</span></div>
+        <div class="runner rv" style="--d:.15s"><b>Mira Sol</b><span>Hacker who bends light</span></div>
+        <div class="runner rv" style="--d:.2s"><b>Echo</b><span>The you that stopped running</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. worlds -->
+  <section class="rows" id="worlds" aria-label="Worlds">
+    <div class="row" data-dir="1"><span>Neon Lumen</span><span>Cryo Tundra</span><span>Solar Dunes</span><span>Abyssal Tide</span><span>Magma Caldera</span><span>Biolume Canopy</span><span>Prism Corridor</span><span>Void Singularity</span><span>Rainlight Market</span><span>Sakura Pass</span><span>Rust Canyon</span><span>Storm Spire</span><span>Mirror Flats</span><span>Inverted Lumen</span><span>Kaleido Rift</span><span>Glitch Core</span></div>
+    <div class="row row--b" data-dir="-1"><span>Snow World</span><span>Volcano World</span><span>Autumn World</span><span>City World</span><span>Desert World</span><span>Moon Base</span><span>Ocean World</span><span>Snow World</span><span>Volcano World</span><span>Autumn World</span><span>City World</span><span>Desert World</span><span>Moon Base</span><span>Ocean World</span></div>
+  </section>
+
+  <!-- 10. download -->
+  <section class="dl" id="download" aria-label="Download">
+    <p class="label rv"><b>07</b> Download</p>
+    <h2 class="h2 rv" style="--d:.08s">Get it on<br><span class="mute">Android.</span></h2>
+    <div class="facts rv" style="--d:.16s"><span>Version 3.0.0</span><span>64 MB</span><span>Android 7.0 and up</span><span>Free</span><span>Phones</span></div>
+    <a class="pill pill--cta rv" style="--d:.24s" id="apk" href="download/PhotonDrift-3.0.0-g8.apk" download>Download the APK<span class="chev" aria-hidden="true"><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><svg viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></span></a>
+    <div class="steps">
+      <div class="step rv"><em>01</em><b>Download</b><p>Tap the button on your phone. The file is about 64 MB.</p></div>
+      <div class="step rv" style="--d:.06s"><em>02</em><b>Allow it</b><p>Open the file. Android asks to allow installs from your browser: say yes, this once.</p></div>
+      <div class="step rv" style="--d:.12s"><em>03</em><b>Run</b><p>Tap Install, open Photon Drift and stay the last light moving.</p></div>
+    </div>
+    <p class="note rv">Photon Drift isn't on Google Play yet, so Android checks with you before it installs. That's normal for apps from outside the store.</p>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <a class="mark" href="#top"><i></i>PHOTON DRIFT</a>
+    <p class="small">© 2026 Photon Drift</p>
+  </div>
+  <div class="credits">
+    <div><span>Made by</span><p>Ifrenzy
+Inioluwa Aroyewun</p></div>
+    <div><span>Characters and monsters</span><p>Generated with Meshy
+Quaternius (CC0)</p></div>
+    <div><span>Animations</span><p>Universal Animation Library 1 and 2 by Quaternius (CC0)</p></div>
+    <div><span>Rock textures</span><p>Dark Rock and Dark Rock 02 by Poly Haven (CC0)</p></div>
+    <div><span>Music, voices and sound</span><p>Generated with ElevenLabs</p></div>
+    <div><span>Engine</span><p>Godot Engine</p></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const html = document.documentElement;
+  html.classList.add('js');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (e0, e1, v) => { const x = clamp((v - e0) / (e1 - e0)); return x * x * (3 - 2 * x); };
+  // never leave the page blank if something below fails
+  const reveal = () => html.classList.add('loaded');
+  setTimeout(reveal, 2500);
+
+  // nav glass
+  const nav = document.getElementById('nav');
+  const onNav = () => nav.classList.toggle('glass', scrollY > 40);
+
+  // hero footage: portrait on tall screens
+  const hv = document.getElementById('heroV');
+  const media = document.getElementById('heroMedia');
+  const tall = innerWidth / innerHeight < 0.85;
+  hv.poster = tall ? hv.dataset.pphone : hv.dataset.pland;
+  let started = false;
+  const start = () => {
+    if (started) return; started = true;
+    media.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => { reveal(); countUp(); }));
+  };
+  if (reduce) { start(); } else {
+    hv.src = tall ? hv.dataset.phone : hv.dataset.land;
+    hv.addEventListener('loadeddata', () => { hv.play().catch(() => {}); start(); }, { once: true });
+    setTimeout(start, 1200);
+  }
+
+  function countUp() {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+      const to = +el.dataset.count;
+      if (reduce) { el.textContent = to; return; }
+      const t0 = performance.now() + 850, d = 1200;
+      const step = (now) => {
+        const k = clamp((now - t0) / d);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = 0;
+      requestAnimationFrame(step);
+    });
+  }
+
+  // reveals
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+
+  // footage loads and plays only near the viewport
+  const vio = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) {
+      if (!v.src && v.dataset.src) v.src = v.dataset.src;
+      if (!reduce) v.play().catch(() => {});
+    } else v.pause();
+  }), { rootMargin: '300px 0px' });
+  document.querySelectorAll('.lazyv').forEach((v) => vio.observe(v));
+
+  // section progress: 0 when its top reaches the top of the screen, 1 when its end leaves
+  const prog = (el) => { const r = el.getBoundingClientRect(); const run = r.height - innerHeight; return run > 0 ? clamp(-r.top / run) : 0; };
+
+  // speed
+  const speed = document.getElementById('speed');
+  const kmh = document.getElementById('kmh');
+  const rail = document.getElementById('rail');
+  const sv = document.getElementById('speedV');
+  const marks = [...rail.querySelectorAll('div')];
+  let lastRate = 1;
+
+  // the fall: the scroll plays the real fall (canvas frame cache over a seek fallback)
+  const fall = document.getElementById('fall');
+  const fstage = document.getElementById('fallStage');
+  const fv = document.getElementById('fallV');
+  const fc = document.getElementById('fallC');
+  const fctx = fc.getContext('2d');
+  const wins = [...fall.querySelectorAll('[data-win]')].map((el) => ({ el, w: el.dataset.win.split(',').map(Number) }));
+  let frames = [], fs = 0, lastIdx = -1;
+  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); fc.width = Math.round(innerWidth * d); fc.height = Math.round(innerHeight * d); lastIdx = -1; };
+  const cover = (img) => { const cw = fc.width, ch = fc.height, s = Math.max(cw / img.width, ch / img.height), w = img.width * s, h = img.height * s; fctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h); };
+  const once = (el, ev) => new Promise((r) => el.addEventListener(ev, r, { once: true }));
+  const seek = (v, t) => new Promise((r) => { const done = () => { clearTimeout(tm); r(); }; const tm = setTimeout(done, 1000); v.addEventListener('seeked', done, { once: true }); v.currentTime = t; });
+  async function cache() {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = fv.currentSrc || fv.src;
+    v.play().then(() => v.pause()).catch(() => {});
+    if (v.readyState < 2) await once(v, 'loadeddata');
+    const n = Math.max(24, Math.min(90, Math.round(v.duration * 18)));
+    const sc = Math.min(1, (innerWidth < 768 ? 640 : 960) / v.videoWidth);
+    const w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc), out = [];
+    for (let i = 0; i < n; i++) { await seek(v, (i / (n - 1)) * (v.duration - .05)); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(v, 0, 0, w, h); out.push(c); }
+    return out;
+  }
+  fit(); addEventListener('resize', fit);
+  const armFall = () => {
+    fstage.classList.add('has-video');
+    setTimeout(async () => { try { frames = await cache(); lastIdx = -1; fstage.classList.add('has-frames'); } catch (e) {} }, 300);
+  };
+  if (tall) document.getElementById('fallP').src = document.getElementById('fallP').dataset.phone;
+  const fio = new IntersectionObserver((es) => { if (!es[0].isIntersecting) return; fio.disconnect();
+    fv.addEventListener('loadeddata', armFall, { once: true });
+    fv.preload = 'auto'; fv.src = tall ? fv.dataset.phone : fv.dataset.src; fv.play().then(() => fv.pause()).catch(() => {});
+  }, { rootMargin: '150% 0px' });
+  fio.observe(fall);
+
+  // tower meter, worlds rows
+  const modesEl = document.getElementById('modes');
+  const meter = document.getElementById('meter');
+  const bars = [...meter.querySelectorAll('.tier')];
+  const rowsEl = document.getElementById('worlds');
+  const rows = [...rowsEl.querySelectorAll('.row')];
+  rows.forEach((r) => { const k = r.innerHTML; r.innerHTML = k + k.replace(/<span>/g, '<span aria-hidden="true">') + k.replace(/<span>/g, '<span aria-hidden="true">'); });
+
+  function frame() {
+    onNav();
+    // speed: the numeral climbs the real curve, the footage speeds up with it
+    const sp = prog(speed);
+    const k = smooth(0, .95, sp);
+    kmh.textContent = Math.round(150 + 350 * k);
+    rail.style.setProperty('--sp', k.toFixed(4));
+    marks.forEach((m) => m.classList.toggle('on', k >= +m.dataset.at));
+    const rate = Math.round((.7 + 1.5 * k) * 10) / 10;
+    if (!reduce && rate !== lastRate && sv.readyState >= 2) { sv.playbackRate = rate; lastRate = rate; }
+
+    // the fall
+    const fp = prog(fall);
+    fs = reduce ? fp : fs + (fp - fs) * .12;
+    if (frames.length) { const i = Math.round(fs * (frames.length - 1)); if (i !== lastIdx) { cover(frames[i]); lastIdx = i; } }
+    else if (fv.readyState >= 1 && fv.duration) { const t = fs * (fv.duration - .05); if (!fv.seeking && Math.abs(fv.currentTime - t) > .04) fv.currentTime = t; }
+    wins.forEach(({ el, w }) => { const a = smooth(w[0], w[1], fs) * (1 - smooth(w[2], w[3], fs)); el.style.setProperty('--o', a.toFixed(3)); el.style.setProperty('--y', ((1 - smooth(w[0], w[1], fs)) * 40 - smooth(w[2], w[3], fs) * 40).toFixed(1) + 'px'); });
+    fstage.style.setProperty('--fp', fs.toFixed(4));
+    fstage.style.setProperty('--dim', smooth(.62, .76, fs).toFixed(3));
+    // the page burns from the moment the road opens
+    const r = fall.getBoundingClientRect();
+    const run = r.height - innerHeight;
+    const back = smooth(.35, .6, (innerHeight - modesEl.getBoundingClientRect().top) / innerHeight);
+    const heat = smooth(.5, .66, run > 0 ? -r.top / run : 0) * (1 - back);
+    html.style.setProperty('--heat', heat.toFixed(3));
+
+    // tower
+    const mr = meter.getBoundingClientRect();
+    const tp = clamp((innerHeight * .9 - mr.top) / (mr.height + innerHeight * .35));
+    bars.forEach((b, i) => b.style.setProperty('--tp', clamp(tp * 1.6 - i * .06).toFixed(3)));
+
+    // worlds
+    if (!reduce) { const off = (innerHeight - rowsEl.getBoundingClientRect().top) * .3; rows.forEach((row) => { row.style.transform = `translate3d(calc(-33.333% + ${off * +row.dataset.dir}px),0,0)`; }); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
